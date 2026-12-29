@@ -36,6 +36,26 @@ def test_text_that_looks_like_a_formula_stays_text(trace, tmp_path):
     assert book["Summary"]["A1"].data_type == "s"
 
 
+@pytest.mark.req("RT-OUT-001")
+def test_tables_print_on_one_page_width_with_the_header(trace, tmp_path):
+    path = tmp_path / "matrix.xlsx"
+    write_excel(trace, path, "Demo")
+    book = load_workbook(path)
+    for sheet in (book["Matrix"], book["Tests"]):
+        assert sheet.sheet_properties.pageSetUpPr.fitToPage
+        assert (sheet.page_setup.fitToWidth, sheet.page_setup.fitToHeight) == (1, 0)
+        assert sheet.print_title_rows == "$1:$1"
+
+
+@pytest.mark.req("RT-OUT-002")
+def test_word_keeps_a_requirement_with_its_tests(trace, tmp_path):
+    path = tmp_path / "report.docx"
+    write_word(trace, path, "Demo")
+    paragraphs = {p.text: p.paragraph_format.keep_with_next for p in Document(path).paragraphs}
+    assert paragraphs["It shall work."] is True
+    assert not paragraphs["Passed: works"]
+
+
 @pytest.mark.req("RT-OUT-002")
 def test_word_report(trace, tmp_path):
     path = tmp_path / "report.docx"
