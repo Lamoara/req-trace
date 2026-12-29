@@ -5,10 +5,12 @@ from pathlib import Path
 from openpyxl import Workbook
 from openpyxl.formatting.rule import CellIsRule
 from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.worksheet.properties import PageSetupProperties
 from openpyxl.worksheet.worksheet import Worksheet
 
 from req_trace.trace import Status, Trace
 
+FONT = "Calibri"
 COLOURS = {
     Status.PASSED: "C6EFCE",
     Status.FAILED: "FFC7CE",
@@ -33,7 +35,7 @@ def write_excel(trace: Trace, path: Path, project: str) -> None:
              r.requirement.verification, len(r.tests), r.status.value]
             for r in trace.rows
         ],
-        widths=[18, 34, 28, 14, 8, 13],
+        widths=[18, 34, 28, 16, 10, 13],
     )
     statuses = f"F2:F{len(trace.rows) + 1}"
     for status, colour in COLOURS.items():
@@ -51,7 +53,7 @@ def write_excel(trace: Trace, path: Path, project: str) -> None:
         tests,
         ["Requirement", "Test", "Outcome", "Message"],
         linked + unknown + unlinked,
-        widths=[26, 76, 11, 50],
+        widths=[26, 76, 13, 50],
     )
 
     _summary(summary, trace, project)
@@ -67,18 +69,26 @@ def _table(sheet: Worksheet, header: list[str], rows: list[list], widths: list[i
             if isinstance(cell.value, str):
                 cell.data_type = "s"  # a title starting with "=" is text, not a formula
     for cell in sheet[1]:
-        cell.font = Font(bold=True, color="FFFFFF")
+        cell.font = Font(name=FONT, bold=True, color="FFFFFF")
         cell.fill = PatternFill("solid", fgColor="1F3A5F")
     for column, width in zip("ABCDEFGH", widths):
         sheet.column_dimensions[column].width = width
     sheet.freeze_panes = "A2"
     sheet.auto_filter.ref = sheet.dimensions
 
+    # Print every column on one page and repeat the header
+    sheet.page_setup.orientation = "landscape"
+    sheet.page_setup.paperSize = sheet.PAPERSIZE_A4
+    sheet.sheet_properties.pageSetUpPr = PageSetupProperties(fitToPage=True)
+    sheet.page_setup.fitToWidth = 1
+    sheet.page_setup.fitToHeight = 0
+    sheet.print_title_rows = "1:1"
+
 
 def _summary(sheet: Worksheet, trace: Trace, project: str) -> None:
     sheet.append([project])
     sheet["A1"].data_type = "s"
-    sheet["A1"].font = Font(bold=True, size=14)
+    sheet["A1"].font = Font(name=FONT, bold=True, size=14)
     sheet.append([])
     sheet.append(["Requirements", f"=COUNTA(Matrix!A2:A{len(trace.rows) + 1})"])
     first = sheet.max_row + 1
@@ -89,7 +99,7 @@ def _summary(sheet: Worksheet, trace: Trace, project: str) -> None:
         sheet.cell(row, 1).fill = PatternFill("solid", fgColor=COLOURS[status])
     manual = first + list(Status).index(Status.MANUAL)
     row = sheet.max_row + 2
-    sheet.cell(row, 1, "Tested and passing").font = Font(bold=True)
+    sheet.cell(row, 1, "Tested and passing").font = Font(name=FONT, bold=True)
     sheet.cell(row, 2, f"=IF(B3=B{manual},1,B{first}/(B3-B{manual}))").number_format = "0%"
     sheet.column_dimensions["A"].width = 24
     sheet.column_dimensions["B"].width = 12
