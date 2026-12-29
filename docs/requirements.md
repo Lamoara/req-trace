@@ -47,3 +47,9 @@ Requirements not verified by test shall be listed apart and not count in the
 percentage.
 Verification: test
 
+## Output
+
+### RT-OUT-003 Exit code
+The exit code shall be 0 without open points, 1 with them and 2 if the input
+cannot be read, so that a CI job can stop on it.
+Verification: test
