@@ -70,12 +70,14 @@ def write_word(trace: Trace, path: Path, project: str, today: date | None = None
     doc.add_heading("Detail", level=1)
     for row in trace.rows:
         doc.add_heading(f"{row.requirement.id} {row.requirement.title}", level=2)
-        doc.add_paragraph(row.requirement.text)
-        for test in row.tests:
+        # Keep the requirement on the same page as its tests
+        doc.add_paragraph(row.requirement.text).paragraph_format.keep_with_next = True
+        for number, test in enumerate(row.tests, start=1):
             text = f"{test.outcome.capitalize()}: {test.name}"
             if test.outcome == "failed" and test.message:
                 text += f" ({test.message.splitlines()[0]})"
-            doc.add_paragraph(text, style="List Bullet")
+            item = doc.add_paragraph(text, style="List Bullet")
+            item.paragraph_format.keep_with_next = number < len(row.tests)
         if not row.tests:
             doc.add_paragraph(f"{row.status.value}.")
     doc.save(path)
