@@ -49,7 +49,22 @@ Verification: test
 
 ## Output
 
+### RT-OUT-001 Excel matrix
+The tool shall write a workbook with a summary, the matrix and the tests. Text
+that looks like a formula shall be kept as text.
+Verification: test
+
+### RT-OUT-002 Word report
+The tool shall write a Word report with the summary, the open points and the
+detail of each requirement.
+Verification: test
+
 ### RT-OUT-003 Exit code
 The exit code shall be 0 without open points, 1 with them and 2 if the input
 cannot be read, so that a CI job can stop on it.
 Verification: test
+
+### RT-OUT-004 Document layout
+The Excel and Word files shall open without warnings and be readable without
+adjusting columns.
+Verification: inspection

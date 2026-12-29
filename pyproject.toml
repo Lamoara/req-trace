@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "req-trace"
-version = "0.1.0"
+version = "1.0.0"
 description = "Links requirements to unit test results and writes the Excel matrix and Word report"
 readme = "README.md"
 requires-python = ">=3.11"
